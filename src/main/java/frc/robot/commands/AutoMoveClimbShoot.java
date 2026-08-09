@@ -4,6 +4,7 @@
 
 package frc.robot.commands;
 
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.subsystems.BallLift;
 import frc.robot.subsystems.Climber;
@@ -24,11 +25,16 @@ public class AutoMoveClimbShoot extends SequentialCommandGroup {
       addCommands(
         //new WaitUntilCommand(1),
         new AutoDriveForward(s_DriveTrain),
-        new AutoClimbRaise(s_Climber),
-        new AutoShoot(s_Shooter,s_BallLift,s_Spinner),
+        new ParallelCommandGroup(
+            new AutoClimbRaise(s_Climber),
+            new AutoShoot(s_Shooter,s_BallLift,s_Spinner)
+            ),
         new AutoDriveForward2(s_DriveTrain),
         new AutoClimbLower(s_Climber)
       );
     
   }
+
+   // Called when the command is initially scheduled.
+ 
 }

@@ -52,7 +52,7 @@ public class AutoDriveForward2 extends Command {
         if (done){ return true;
         }
         else {
-        if (timer.get()>= 4) return true; else return false;
+        if (timer.get()>= 5) return true; else return false;
         }
     
     }

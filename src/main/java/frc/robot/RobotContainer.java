@@ -35,8 +35,7 @@ import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Spinner;
 import frc.robot.subsystems.Turret;
 import frc.robot.subsystems.Vacumn;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
+import frc.robot.subsystems.Vision;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -65,7 +64,6 @@ public class RobotContainer {
 
   private final PhotonVision s_PhotonVision = new PhotonVision();
 
-
   //commands
   private final StandardDrive c_StandardDrive = new StandardDrive(s_DriveTrain,()->DriveController.getLeftY(),()->DriveController.getRightX());
   private final OpenHopper c_OpenHopper = new OpenHopper(s_Hopper);
@@ -73,20 +71,18 @@ public class RobotContainer {
   private final LowerIntake c_LowerIntake = new LowerIntake(s_Vacumn,s_Hopper);
   private final LiftIntake c_LiftIntake = new LiftIntake(s_Vacumn,s_Hopper);
   private final StandardTurret c_TurnTurret = new StandardTurret(s_Turret, ()->ExtraController.getRightX());
-  
  // private final ShootBalls  c_ShootBalls = new ShootBalls(s_Shooter,s_BallLift);
-  private final ShootBallsPID c_ShootNear = new ShootBallsPID(s_Shooter, s_BallLift, s_PhotonVision::getDistanceToTarget);
-  private final ShootBallsPID c_ShootMid = new ShootBallsPID(s_Shooter, s_BallLift, s_PhotonVision::getDistanceToTarget);
-  private final ShootBallsPID c_ShootFar = new ShootBallsPID(s_Shooter, s_BallLift, s_PhotonVision::getDistanceToTarget);
-
-  private final TurretPID c_TurretPID = new TurretPID(s_Turret, s_PhotonVision::getAzimuthToTarget);
+  private final ShootBallsPID c_ShootNear = new ShootBallsPID(s_Shooter,s_BallLift, s_PhotonVision::getDistanceToTarget);
+  // private final ShootBallsPID c_ShootMid = new ShootBallsPID(s_Shooter,s_BallLift,s_PhotonVision::getDistanceToTarget);
+  // private final ShootBallsPID c_ShootFar= new ShootBallsPID(s_Shooter,s_BallLift,s_PhotonVision::getDistanceToTarget);
+  private final TurretPID c_TurretPID = new TurretPID(s_Turret, s_PhotonVision::getAzimuthToTarget);  
   private final PassBalls c_PassBalls = new PassBalls(s_Shooter,s_BallLift);
   private final SpinVacumn c_SpinVacumn = new SpinVacumn(s_Vacumn,0.9);
   private final SpinIndexer c_SpinIndexer = new SpinIndexer(s_SpinIndexer, s_BallLift, ()->ExtraController.getRightTriggerAxis());
   //private final ClimberLower c_ClimberLower = new ClimberLower(s_Climber,s_Hopper,s_Vacumn);
   private final ClimberLowerunsafe c_ClimberLower = new ClimberLowerunsafe(s_Climber,s_Hopper,s_Vacumn);
   private final ClimberRaise c_ClimberRaise = new ClimberRaise(s_Climber,s_Hopper,s_Vacumn);
-  private final SpinVacumnPID c_SpinVacumnPID  = new SpinVacumnPID(s_Vacumn);
+  //private final SpinVacumnPID c_SpinVacumnPID  = new SpinVacumnPID(s_Vacumn);
   private final SpinVacumnrPID c_SpinVacumnrPID = new SpinVacumnrPID(s_Vacumn);
 
   //Button to Actions Mapping (Triggers)
@@ -98,8 +94,8 @@ public class RobotContainer {
   
   //Trigger ShootBallTrigger = ExtraController.rightBumper();
   Trigger ShootNearTrigger = ExtraController.x();  
-  Trigger ShootMidTrigger = ExtraController.y(); 
-  Trigger ShootFarTrigger = ExtraController.b();
+  // Trigger ShootMidTrigger = ExtraController.y(); 
+  // Trigger ShootFarTrigger = ExtraController.b();
   Trigger IndexerTrigger = ExtraController.rightTrigger();
   //Trigger PassTrigger = ExtraController.leftBumper();
   Trigger LowerClimberTrigger = ExtraController.povDown();
@@ -107,7 +103,6 @@ public class RobotContainer {
   Trigger TurretTrigger = ExtraController.b();
   //tger SpinPIDTrigger = DriveController.rightBumper();
   Trigger SpinPIDrTrigger = DriveController.povDown();
-
 
   final SendableChooser<Command> m_AutoChooser = new SendableChooser<>();
   final Command c_DriveDistance = new AutoDriveForward(s_DriveTrain);
@@ -118,10 +113,9 @@ public class RobotContainer {
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
     //Autonoumous
-    m_AutoChooser.setDefaultOption("Drive Forward", c_DriveDistance);
+    m_AutoChooser.setDefaultOption("Move and Shoot", c_AutoMoveClimbShoot);
     m_AutoChooser.addOption("Move Climb", c_AutoMoveClimb);
-    //m_AutoChooser.addOption("Move", c_);
-    m_AutoChooser.addOption("Shoot", c_AutoMoveClimbShoot);
+    m_AutoChooser.addOption("Move", c_DriveDistance);
 
     SmartDashboard.putData(m_AutoChooser);
 
@@ -129,6 +123,7 @@ public class RobotContainer {
     s_DriveTrain.setDefaultCommand(c_StandardDrive);
     s_Turret.setDefaultCommand(c_TurnTurret);
     s_SpinIndexer.setDefaultCommand(c_SpinIndexer);
+   // new Vision(s_DriveTrain::acceptPoseEstimate)
     // Configure the trigger bindings
 
     s_PhotonVision.setSimPoseSupplier(s_DriveTrain::getPose);
@@ -160,9 +155,9 @@ public class RobotContainer {
     LiftIntakeTrigger.whileTrue(c_LiftIntake);
     //ShootBallTrigger.whileTrue(c_ShootBalls);
     ShootNearTrigger.toggleOnTrue(c_ShootNear);
-    ShootMidTrigger.toggleOnTrue(c_ShootMid);
-    ShootFarTrigger.toggleOnTrue(c_ShootFar);
-    TurretTrigger.toggleOnTrue(c_TurretPID);
+    // ShootMidTrigger.toggleOnTrue(c_ShootMid);
+    // ShootFarTrigger.toggleOnTrue(c_ShootFar);
+    TurretTrigger.onTrue(c_TurretPID);
     VacumnTrigger.whileTrue(c_SpinVacumn);
     //IndexerTrigger.whileTrue(c_SpinIndexer);
     RaiseClimberTrigger.whileTrue(c_ClimberRaise);
@@ -183,6 +178,5 @@ public class RobotContainer {
     return m_AutoChooser.getSelected();
     
   }
-
-
+    
 }

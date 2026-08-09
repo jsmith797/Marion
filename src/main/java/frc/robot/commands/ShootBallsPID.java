@@ -1,89 +1,97 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
 package frc.robot.commands;
 
 import frc.robot.subsystems.BallLift;
 import frc.robot.subsystems.Shooter;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
-
+import java.lang.Math;
 import java.util.function.Supplier;
 
-import com.fasterxml.jackson.core.StreamReadCapability;
-
+/** An example command that uses an example subsystem. */
 public class ShootBallsPID extends Command {
-
+  @SuppressWarnings("PMD.UnusedPrivateField")
   private final Shooter s_Shooter;
   private final BallLift s_BallLift;
-
   private final Supplier<Double> distanceSupplier;
 
-  // Optional fallback
-  private double lastValidDistance = 0;
+  private double lastValidDistance = 0; 
 
+  double count,x,y;
+ 
+     
+  /**
+   * Creates a new ExampleCommand.
+   *
+   * @param subsystem The subsystem used by this command.
+   */
   public ShootBallsPID(
-      Shooter shooter,
-      BallLift balllift,
-      Supplier<Double> distanceSupplier) {
+    Shooter shooter,
+    BallLift balllift,
+    Supplier<Double> distanceSupplier) {
 
     this.s_Shooter = shooter;
     this.s_BallLift = balllift;
-    this.distanceSupplier = distanceSupplier;
+    this.distanceSupplier = distanceSupplier; 
 
-    addRequirements(s_Shooter, s_BallLift);
+    addRequirements(s_Shooter);
   }
 
+  // Called when the command is initially scheduled.
   @Override
-  public void initialize() {}
+  public void initialize() {
 
+     
+  }
+
+  // Called every time the scheduler runs while the command is scheduled.
   @Override
   public void execute() {
 
-    // Get distance safely
-    double distance = distanceSupplier.get();
+        // Get distance 
+        double distance = distanceSupplier.get();
 
-    // Confirms distance command is received
-    SmartDashboard.putNumber("ShooterPID/Active Distance", distance);
+        // Confirms distance command is received
+        SmartDashboard.putNumber("ShooterPID/Active Distance", distance);
 
-    // Basic validation (optional)
-    if (distance > 0) {
-      lastValidDistance = distance;
-    } else {
-      distance = lastValidDistance;
-    }
+        //Convert distance to RPM
+        double rawRPM = distanceToRPM(distance);
+        double targetRPM = -(Math.min(rawRPM,2000.0));
+        
+        //Confirm PID value is updated
+        SmartDashboard.putNumber("ShooterPID/Calculated RPM", targetRPM);
 
-    //Convert distance → RPM
-    double targetRPM = distanceToRPM(distance);
+          
+        s_Shooter.SetFlyWheelSpeed(targetRPM);
+        //if (s_Shooter.getFlyWheelVelocity()>(-500)) {
+          //flywheel up to speed, start lift
+        //  s_BallLift.MoveLift(-0.9);
+        //}
+  
+      
+    } 
+  
 
-    //Confirm PID value is updated
-    SmartDashboard.putNumber("ShooterPID/Calculated RPM", targetRPM);
-
-    // Set flywheel speed
-    s_Shooter.SetFlyWheelSpeed(targetRPM);
-
-    // Optional: feed balls when ready
-    if (Math.abs(s_Shooter.getFlyWheelVelocity() - targetRPM) < 100) {
-      s_BallLift.MoveLift(-0.9);
-    } else {
-      s_BallLift.MoveLift(0);
-    }
-  }
-
+  // Called once the command ends or is interrupted.
   @Override
   public void end(boolean interrupted) {
     s_BallLift.MoveLift(0);
     s_Shooter.MoveFlyWheel(0);
   }
 
+  // Returns true when the command should end.
   @Override
   public boolean isFinished() {
-    return false;
+     return false; 
   }
 
-  // Your tuning function (replace with real mapping)
-  private double distanceToRPM(double distance) {
+    private double distanceToRPM(double distance) {
 
     // Shooter function
-    return 2000 + distance * 500;
+    return 1000*distance/3;
 
-    // Better later: interpolation table
   }
 }
