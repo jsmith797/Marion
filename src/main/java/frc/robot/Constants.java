@@ -64,18 +64,18 @@ public final class Constants {
     public static final int kBallLiftMaxCurrent = 50;
     public static final int kHopperMaxCurrent = 20;
     public static final int kTurretMaxCurrent = 20;
-    public static final int kFlyWheelMaxcurrent = 40;
+    public static final int kFlyWheelMaxcurrent = 50;
     public static final int kDriveTrainMaxCurrent = 60;
     public static final int kIntakeLiftMaxCurrent = 30;
-    public static final int kIntakeSpinMaxCurrent = 60;
+    public static final int kIntakeSpinMaxCurrent = 50;
     public static final int kIndexerMaxCurrent = 40;
   }
 
   public static class CanConstants {
     
     public static final int kTurretCanID = 1;
-    public static final int kVacuum2CanID = 3;
-    public static final int kRightFrontCanID = 4;
+    public static final int kVacuum2CanID = 3; //missing
+    public static final int kRightFrontCanID = 4; //drivetrain
     public static final int kLiftCanID = 5;
     public static final int kFlyWheel2CanID = 6;
     public static final int kFlyWheel1CanID = 7;
@@ -83,11 +83,11 @@ public final class Constants {
     public static final int kExtraIndexerCanID=9;
     public static final int kIndexerCanID = 11;
     public static final int kClimbCanID = 15;
-    public static final int kLeftFrontCanID = 16;
-    public static final int kLeftRearCanID = 17;
+    public static final int kLeftFrontCanID = 16; //drivetrain
+    public static final int kLeftRearCanID = 17; //drivetrain
     public static final int kVacuum1CanID = 18;
-    public static final int kRightRearCanID = 19;
-    public static final int kIntakeLiftID = 20;     
+    public static final int kRightRearCanID = 19; //drivetrain
+    public static final int kIntakeLiftID = 20;     //missing
     
     
     

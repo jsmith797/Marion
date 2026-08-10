@@ -37,22 +37,22 @@ public class Turret extends SubsystemBase {
     
     private SparkClosedLoopController TurretPID = TurretMotor.getClosedLoopController();
     
-    
+    boolean setCalibration;
     @SuppressWarnings("removal")
     public Turret () {
 
       TurretConfig.idleMode(IdleMode.kBrake);
       TurretConfig.smartCurrentLimit(CurrentConstants.kTurretMaxCurrent);
-      TurretConfig.closedLoop.p(.45);
-      TurretConfig.closedLoop.i(0.001);
-      TurretConfig.closedLoop.d(15);
+      TurretConfig.closedLoop.p(.05);
+      TurretConfig.closedLoop.i(0);
+      TurretConfig.closedLoop.d(0);
       TurretConfig.closedLoop.outputRange(-0.5,0.5);
       TurretMotor.configure(TurretConfig,ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
 
 
       TurretEncoder.setPosition(0);
-      
 
+      
     }
 
     public void MoveTurret(double speed) {
@@ -82,6 +82,7 @@ public class Turret extends SubsystemBase {
     public double getMotorCurrent (SparkMax motor) {
       return motor.getOutputCurrent();
     }
+
     
   /**
    * Example command factory method.

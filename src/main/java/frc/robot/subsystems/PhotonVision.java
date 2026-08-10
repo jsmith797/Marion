@@ -27,7 +27,7 @@ public class PhotonVision extends SubsystemBase {
   
   private double lastAzimuth = 0; 
   private double lastDistance = 2.0; 
-  private final Pose2d targetPose = new Pose2d(5, 5, new Rotation2d()); // Location of target in field
+  private final Pose2d targetPose = new Pose2d(11.88, 7.42, new Rotation2d()); // Location of target in field
 
   private Transform3d MarionCameraTransform =
       new Transform3d(

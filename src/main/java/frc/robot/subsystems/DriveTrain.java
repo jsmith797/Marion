@@ -25,33 +25,21 @@ import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 
-
 public class DriveTrain extends SubsystemBase {
 
-  // Motors
-    private SparkFlex RightFront = new SparkFlex(
-      CanConstants.kRightFrontCanID,
-      SparkLowLevel.MotorType.kBrushless);
-
-    private SparkFlex LeftFront = new SparkFlex(
-      CanConstants.kLeftFrontCanID,
-      SparkLowLevel.MotorType.kBrushless);
-
-    private SparkFlex RightRear = new SparkFlex(
-      CanConstants.kRightRearCanID,
-      SparkLowLevel.MotorType.kBrushless);
-
-    private SparkFlex LeftRear = new SparkFlex(
-      CanConstants.kLeftRearCanID,
-      SparkLowLevel.MotorType.kBrushless);
-
+  // Define Drive Train parts
+    
+    private SparkFlex RightFront = new SparkFlex(CanConstants.kRightFrontCanID,SparkLowLevel.MotorType.kBrushless);
+    private SparkFlex LeftFront = new SparkFlex(CanConstants.kLeftFrontCanID,SparkLowLevel.MotorType.kBrushless);;
+    private SparkFlex RightRear = new SparkFlex(CanConstants.kRightRearCanID,SparkLowLevel.MotorType.kBrushless);;
+    private SparkFlex LeftRear = new SparkFlex(CanConstants.kLeftRearCanID,SparkLowLevel.MotorType.kBrushless);;
   // Configs
     private SparkFlexConfig RFConfig = new SparkFlexConfig();
     private SparkFlexConfig RRConfig = new SparkFlexConfig();
     private SparkFlexConfig LFConfig = new SparkFlexConfig();
     private SparkFlexConfig LRConfig = new SparkFlexConfig();
     
-    private DifferentialDrive MarionDrive = new DifferentialDrive(RightFront,LeftFront); // May run into issues here
+    private DifferentialDrive MarionDrive = new DifferentialDrive(RightFront,LeftFront);
  
     private RelativeEncoder rfEncoder = RightFront.getEncoder();
 
@@ -59,37 +47,29 @@ public class DriveTrain extends SubsystemBase {
     private DifferentialDrivetrainSim driveSim;
     private Pose2d simPose = new Pose2d();
 
-    // CONSTRUCTOR
     @SuppressWarnings("removal")
     public DriveTrain () {
-
-      //Front Right
+      // Front Right
       RFConfig.idleMode(IdleMode.kCoast);
       RFConfig.inverted(true);
       RFConfig.smartCurrentLimit(CurrentConstants.kDriveTrainMaxCurrent);
-      RightFront.configure(RFConfig,ResetMode.kResetSafeParameters,
-          PersistMode.kPersistParameters);
-
-      //Front Left
+      RightFront.configure(RFConfig,ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
+      // Front Left
       LFConfig.idleMode(IdleMode.kCoast);
       LFConfig.smartCurrentLimit(CurrentConstants.kDriveTrainMaxCurrent);
-      LeftFront.configure(LFConfig,ResetMode.kResetSafeParameters,
-          PersistMode.kPersistParameters);
-
+      LeftFront.configure(LFConfig,ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
       //Rear Right
       RRConfig.idleMode(IdleMode.kCoast);
       RRConfig.inverted(true);
       RRConfig.smartCurrentLimit(CurrentConstants.kDriveTrainMaxCurrent);
       RRConfig.follow(RightFront);
-      RightRear.configure(RRConfig,ResetMode.kResetSafeParameters, 
-          PersistMode.kPersistParameters);
-
-      //Rear Left
+      RightRear.configure(RRConfig,ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
+      
+      // Rear Left
       LRConfig.idleMode(IdleMode.kCoast);
       LRConfig.follow(LeftFront);
       LRConfig.smartCurrentLimit(CurrentConstants.kDriveTrainMaxCurrent);
-      LeftRear.configure(LRConfig,ResetMode.kResetSafeParameters,
-          PersistMode.kPersistParameters);
+      LeftRear.configure(LRConfig,ResetMode.kResetSafeParameters,PersistMode.kPersistParameters);
 
       rfEncoder.setPosition(0);
 
@@ -103,10 +83,12 @@ public class DriveTrain extends SubsystemBase {
             Units.inchesToMeters(3),    // wheel radius
             Units.inchesToMeters(24),   // track width
             null
-    );
-  }
-}
-    // DRIVE CONTROL
+        );
+      }
+    }
+
+    // Drive Control
+
     public void drive(double forward, double rotation) {
       MarionDrive.arcadeDrive(forward, rotation);
     }
@@ -117,7 +99,6 @@ public class DriveTrain extends SubsystemBase {
       RightRear.set(0);
       LeftRear.set(0);  
     }
-
     // Encoder
     public double getEncoder() {
       return rfEncoder.getPosition();
@@ -126,8 +107,7 @@ public class DriveTrain extends SubsystemBase {
     public void resetEncoder() {
       rfEncoder.setPosition(0);
     }
-
-  // ---------------- POSE (USED BY VISION) ----------------
+  // ----------------Pose (Used for Vision Sim)------------------
   public Pose2d getPose() {
     if (RobotBase.isSimulation()) {
       return simPose;
@@ -136,6 +116,7 @@ public class DriveTrain extends SubsystemBase {
       return new Pose2d();
     }
   }
+
  
   @Override
   public void periodic() {

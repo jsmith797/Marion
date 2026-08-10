@@ -33,7 +33,7 @@ public class AutoDriveForward extends Command {
  
         //System.out.printf("Distance: %f, Traveled: %f\n",distance,traveled);
             if (traveled < distance) {
-                s_DriveTrain.drive(0.3,0);
+                s_DriveTrain.drive(0.4,0);
             } else {
                 s_DriveTrain.drive(0,0);
                 done=true;
